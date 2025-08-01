@@ -40,31 +40,34 @@ const OrderDetail = () => {
     };
     fetchOrder();
   }, [id]);
+const updateStatus = async (step, eta = null) => {
+  if (!order?._id) return alert("Order not found");
 
-  const updateStatus = async (step, eta = null) => {
-    if (!order?._id) return alert("Order not found");
+  try {
+    const res = await axios.put(
+      `http://localhost:5000/api/agents/update-status/${order._id}`,
+      { agentStatus: step, orderStatus: step, eta },
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
+      }
+    );
 
-    try {
-      const res = await axios.put(
-        `http://localhost:5000/api/agents/update-status/${order._id}`,
-        { status: step, orderStatus: step, eta },
-        { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
-      );
-
-      const updatedOrder = res.data.order || res.data;
-      setOrder((prev) => ({
-        ...prev,
-        agentStatus: updatedOrder.agentStatus,
-        orderStatus: updatedOrder.orderStatus,
-        estimatedDeliveryTime: updatedOrder.estimatedDeliveryTime,
-        deliveredAt: updatedOrder.deliveredAt || prev.deliveredAt,
-        orderAcceptedAt: updatedOrder.orderAcceptedAt || prev.orderAcceptedAt, // ✅ NEW
-      }));
-    } catch (err) {
-      console.error('❌ Status update failed:', err);
-      alert('Failed to update status');
-    }
-  };
+    const updatedOrder = res.data.order || res.data;
+    setOrder((prev) => ({
+      ...prev,
+      agentStatus: updatedOrder.agentStatus,
+      orderStatus: updatedOrder.orderStatus,
+      estimatedDeliveryTime: updatedOrder.estimatedDeliveryTime,
+      deliveredAt: updatedOrder.deliveredAt || prev.deliveredAt,
+      orderAcceptedAt: updatedOrder.orderAcceptedAt || prev.orderAcceptedAt,
+    }));
+  } catch (err) {
+    console.error("❌ Status update failed:", err);
+    alert("Failed to update status");
+  }
+};
 
   const handleClick = async (stepLabel) => {
     if (order.agentStatus === 'Delivered Successful') {
